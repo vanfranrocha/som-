@@ -2,14 +2,22 @@
 import { computed, onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import { brl, monthDate, monthLabel, shortMonth } from '../utils/finance.js'
 const props=defineProps({monthly:{type:Array,required:true}})
-const chart=ref(null)
+const chart=ref(null), hovered=ref(null)
+const bars=[]
 const label=computed(()=>props.monthly.map(row=>{
   const computedBalance=row.has?`receitas ${brl(row.income)}, despesas ${brl(row.expense)}, saldo calculado ${brl(row.result)}`:'sem lançamentos'
   const reportedBalance=row.reported==null?'':`, saldo informado ${brl(row.reported)}`
   return `${monthLabel(row.key)}, ${computedBalance}${reportedBalance}`
 }).join('. '))
 let observer
+function trackPointer(event){
+  const bounds=chart.value.getBoundingClientRect()
+  const x=event.clientX-bounds.left, y=event.clientY-bounds.top
+  hovered.value=bars.find(bar=>x>=bar.x&&x<=bar.x+bar.width&&y>=bar.y&&y<=bar.y+bar.height)||null
+}
 function draw(){
+  bars.length=0
+  hovered.value=null
   const canvas=chart.value, monthly=props.monthly
   if(!canvas||!canvas.clientWidth)return
   const width=canvas.clientWidth,height=canvas.clientHeight,ratio=window.devicePixelRatio||1
@@ -34,15 +42,17 @@ function draw(){
     const at=x(i), w=Math.min(22,step*.25), zero=y(0);
     ctx.fillStyle="#505f57";ctx.textAlign="center";if(step>=35||i%2===0)ctx.fillText(shortMonth.format(monthDate(row.key)),at,height-9);
     if (!row.has) return;
-    for(const [key,color,offset] of [["income","#17443a",-w-2],["expense","#a3d878",2]]){
+    for(const [key,name,color,offset] of [["income","Receitas","#17443a",-w-2],["expense","Despesas","#a3d878",2]]){
       const yy=y(row[key]), barHeight=Math.abs(zero-yy)
       if (!barHeight) continue
+      const bar={x:at+offset,y:Math.min(zero,yy),width:w,height:barHeight,month:row.key,name,color,value:row[key]}
+      bars.push(bar)
       ctx.fillStyle=color
       if (typeof ctx.roundRect==='function') {
         ctx.beginPath()
-        ctx.roundRect(at+offset,Math.min(zero,yy),w,barHeight,Math.min(4,barHeight/2))
+        ctx.roundRect(bar.x,bar.y,bar.width,bar.height,Math.min(4,bar.height/2))
         ctx.fill()
-      } else ctx.fillRect(at+offset,Math.min(zero,yy),w,barHeight)
+      } else ctx.fillRect(bar.x,bar.y,bar.width,bar.height)
     }
   });
   function line(value,color,dash){
@@ -76,4 +86,23 @@ onMounted(()=>{observer=new ResizeObserver(draw);observer.observe(chart.value);d
 onBeforeUnmount(()=>observer?.disconnect())
 watch(()=>props.monthly,draw,{flush:'post'})
 </script>
-<template><canvas ref="chart" role="img" :aria-label="label"/></template>
+<template>
+  <div class="trend-plot">
+    <canvas ref="chart" role="img" :aria-label="label" @pointermove="trackPointer" @pointerleave="hovered=null" @pointercancel="hovered=null"/>
+    <div v-if="hovered" class="trend-tooltip" :class="{below:hovered.y<65}" aria-hidden="true"
+      :style="{left:`clamp(90px, ${hovered.x+hovered.width/2}px, calc(100% - 90px))`,top:hovered.y+'px'}">
+      <small>{{ monthLabel(hovered.month) }}</small>
+      <span><i :style="{background:hovered.color}"></i>{{ hovered.name }}</span>
+      <strong>{{ brl(hovered.value) }}</strong>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.trend-plot{position:relative}
+.trend-tooltip{position:absolute;z-index:1;transform:translate(-50%,calc(-100% - 8px));pointer-events:none;background:#fff;color:var(--ink);border:1px solid #d8e5d8;border-radius:10px;box-shadow:0 5px 16px #173d2d24;display:grid;gap:3px;padding:8px 11px;white-space:nowrap;font-size:12px}
+.trend-tooltip.below{transform:translate(-50%,8px)}
+.trend-tooltip small{color:var(--muted);text-transform:capitalize}
+.trend-tooltip i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.trend-tooltip strong{font-variant-numeric:tabular-nums}
+</style>

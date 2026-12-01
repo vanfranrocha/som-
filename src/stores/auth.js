@@ -136,6 +136,15 @@ export function createAuthStore(client=supabase) {
     await refreshFamilies()
     return result
   })
+  const changePassword=(password,nonce)=>operation(async()=>{
+    if(!user.value||recovery.value)throw new Error('Entre na sua conta para trocar a senha.')
+    if(password.length<8)throw new Error('Use pelo menos 8 caracteres.')
+    return take(await client.auth.updateUser({password,...(nonce?{nonce}:{})}))
+  })
+  const requestPasswordCode=()=>operation(async()=>{
+    if(!user.value||recovery.value)throw new Error('Entre na sua conta para trocar a senha.')
+    return take(await client.auth.reauthenticate())
+  })
   const logout=()=>operation(async()=>{
     const result=await client.auth.signOut({scope:'local'})
     clear()
@@ -179,7 +188,7 @@ export function createAuthStore(client=supabase) {
     await loadMembers()
   })
   return {user,household,households,members,invites,recovery,busy,setupError,configured,checking,pendingInvite,selected,isOwner,
-    initialize,signIn,register,forgot,reset,logout,selectFamily,createFamily,accept,invite,revoke,refreshInvites,refreshFamilies,renameProfile}
+    initialize,signIn,register,forgot,reset,changePassword,requestPasswordCode,logout,selectFamily,createFamily,accept,invite,revoke,refreshInvites,refreshFamilies,renameProfile}
 })
 }
 export const useAuthStore=createAuthStore()

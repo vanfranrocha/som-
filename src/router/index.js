@@ -9,7 +9,6 @@ const router = createRouter({
         ...['login','cadastro','recuperar','redefinir'].map((path,index)=>({
             path:'/'+path,name:['login','register','forgot','reset'][index],component:()=>import('../views/AuthView.vue')
         })),
-        {path:'/familia',name:'family',component:()=>import('../views/FamilyView.vue')},
 
         {
             path: '/',
@@ -19,6 +18,12 @@ const router = createRouter({
                 {
                     path: '',
                     redirect: '/painel'
+                },
+                {
+                    path: 'familia',
+                    name: 'family',
+                    component: () => import('../views/FamilyView.vue'),
+                    meta: { title: 'Perfil e família' }
                 },
                 {
                     path: 'painel',

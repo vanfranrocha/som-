@@ -6,8 +6,9 @@ import {
   CalendarDays,
   TrendingUp,
   Archive,
-  Wallet, Users
+  Users
 } from 'lucide-vue-next'
+import BrandLogo from './BrandLogo.vue'
 
 const menu = [
   {
@@ -41,15 +42,8 @@ const menu = [
 
 <template>
   <aside class="sidebar">
-    <RouterLink to="/painel" class="brand">
-      <span class="mark">
-        <Wallet :size="21" aria-hidden="true"/>
-      </span>
-
-      <span>
-        Minha Gestão
-        <small>Finanças pessoais</small>
-      </span>
+    <RouterLink to="/painel" class="brand" aria-label="Somê, painel financeiro">
+      <BrandLogo/>
     </RouterLink>
 
     <nav aria-label="Navegação principal">

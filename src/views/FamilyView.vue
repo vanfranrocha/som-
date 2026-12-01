@@ -2,6 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth.js'
+import ChangePassword from '../components/ChangePassword.vue'
 import PanelHead from '../components/PanelHead.vue'
 const auth=useAuthStore(),router=useRouter()
 const householdName=ref(''),email=ref(''),inviteInput=ref(auth.pendingInvite),profile=ref(''),link=ref(''),error=ref(''),notice=ref('')
@@ -34,11 +35,10 @@ async function sendInvite(){
 const status=row=>row.accepted_at?'Aceito':row.revoked_at?'Revogado':Date.parse(row.expires_at)<=Date.now()?'Expirado':'Pendente'
 </script>
 <template>
-  <main class="family-page page-stack">
-    <header class="top"><div><div class="eyebrow">MINHA GESTÃO</div><h1>Perfil e família</h1></div><div class="cluster">
-      <RouterLink v-if="auth.household" class="text-button" to="/painel">Voltar ao painel</RouterLink>
+  <div class="family-page page-stack">
+    <div class="cluster family-session">
       <button type="button" :disabled="auth.busy" @click="perform(async()=>{await auth.logout();await router.replace('/login')})">Sair da sessão</button>
-    </div></header>
+    </div>
     <p v-if="auth.setupError" class="notice warn" role="alert">{{ auth.setupError }} <button type="button" @click="perform(()=>auth.refreshFamilies())">Tentar novamente</button></p>
     <p v-if="error" class="notice warn" role="alert">{{ error }}</p><p v-if="notice" class="notice" role="status">{{ notice }}</p>
     <section v-if="auth.households.length" class="box">
@@ -52,6 +52,7 @@ const status=row=>row.accepted_at?'Aceito':row.revoked_at?'Revogado':Date.parse(
         <form class="access-form" @submit.prevent="perform(()=>auth.renameProfile(profile),'Perfil atualizado.')"><label>Nome do perfil<input v-model.trim="profile" required maxlength="100"></label><button type="submit" :disabled="auth.busy">Salvar nome</button></form>
       </div>
     </section>
+    <ChangePassword v-if="auth.user"/>
     <div class="split">
       <section class="box"><PanelHead title="Criar família"/><form class="body-copy access-form" @submit.prevent="perform(()=>auth.createFamily(householdName),'Família criada.')"><label>Nome do ambiente<input v-model.trim="householdName" maxlength="100" required></label><button class="primary" :disabled="auth.busy">Criar ambiente</button></form></section>
       <section class="box"><PanelHead title="Aceitar convite"/><form class="body-copy access-form" @submit.prevent="perform(()=>auth.accept(inviteInput.trim()),'Convite aceito.')"><label>Código recebido<input v-model.trim="inviteInput" maxlength="36" required autocomplete="off"></label><button class="primary" :disabled="auth.busy">Aceitar convite</button></form></section>
@@ -64,5 +65,5 @@ const status=row=>row.accepted_at?'Aceito':row.revoked_at?'Revogado':Date.parse(
         <ul v-if="auth.invites.length"><li v-for="row in auth.invites" :key="row.id">{{ row.email }} · {{ status(row) }} <button v-if="status(row)==='Pendente'" type="button" :disabled="auth.busy" @click="perform(()=>auth.revoke(row.id),'Convite revogado.')">Revogar</button></li></ul>
       </div>
     </section>
-  </main>
+  </div>
 </template>

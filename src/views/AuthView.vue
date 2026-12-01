@@ -1,14 +1,15 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Eye, EyeOff, LockKeyhole, Mail, UserRound, Wallet } from 'lucide-vue-next'
+import { Eye, EyeOff, LockKeyhole, Mail, UserRound } from 'lucide-vue-next'
+import BrandLogo from '../components/BrandLogo.vue'
 import { useAuthStore } from '../stores/auth.js'
 const auth=useAuthStore(),route=useRoute(),router=useRouter()
 const email=ref(''),password=ref(''),name=ref(''),feedback=ref(''),error=ref(''),showPassword=ref(false)
 const titles={login:'Entrar',register:'Criar conta',forgot:'Recuperar senha',reset:'Redefinir senha'}
 const subtitles={
-  login:'Acesse sua conta no Minha Gestão.',
-  register:'Crie sua conta no Minha Gestão.',
+  login:'Acesse sua conta no Somê.',
+  register:'Crie sua conta no Somê.',
   forgot:'Receba um link para redefinir sua senha.',
   reset:'Escolha uma nova senha para sua conta.'
 }
@@ -47,7 +48,7 @@ async function submit(){
   <main class="auth-page">
     <section class="auth-frame" aria-labelledby="auth-title">
       <div class="auth-card">
-        <div class="auth-symbol" aria-hidden="true"><span><Wallet :size="22" :stroke-width="1.7"/></span></div>
+        <BrandLogo class="auth-logo"/>
         <h1 id="auth-title">{{ titles[page] }}</h1>
         <p class="auth-subtitle">{{ subtitles[page] }}</p>
 
@@ -101,17 +102,7 @@ async function submit(){
   padding:24px clamp(16px,6vw,28px) 23px;border:1px solid #eaebe9;border-radius:17px;
   text-align:center;background:#fff;
 }
-.auth-symbol{
-  display:grid;place-items:center;width:76px;height:76px;margin:0 auto 12px;
-  background:radial-gradient(circle,#e1e4e0 1px,transparent 1.25px) center/7px 7px;
-  -webkit-mask-image:radial-gradient(circle,#000 43%,transparent 74%);
-  mask-image:radial-gradient(circle,#000 43%,transparent 74%);
-}
-.auth-symbol span{
-  display:grid;place-items:center;width:42px;height:42px;border-radius:12px;color:#f9faf8;
-  background:linear-gradient(145deg,#535957,#272d2a);
-  box-shadow:0 3px 8px #2426253c,inset 0 0 0 1px #ffffff21;
-}
+.auth-logo{width:168px;margin:0 auto 16px}
 .auth-card h1{font-size:23px;letter-spacing:-.042em;line-height:1.2;margin:0}
 .auth-subtitle{color:#616763;font-size:13px;margin:6px 0 18px}
 .auth-form{display:grid;gap:9px}

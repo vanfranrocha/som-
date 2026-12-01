@@ -45,7 +45,7 @@ async function applyBatch(){
 }
 </script>
 <template>
-  <section class="box">
+  <section class="box transactions-panel">
     <section class="transaction-summary" aria-labelledby="transaction-summary-heading">
       <h2 id="transaction-summary-heading">Resumo · {{ periodLabel }}</h2>
       <dl>

@@ -127,13 +127,13 @@ body{display:block}
 .import-preview{margin-block:14px;padding:12px 15px;border:1px solid var(--line);border-radius:10px;background:#eff7f3}
 .import-preview h3{margin:0;font-size:15px}
 
-.access-page,.family-page{padding-top:36px}
+.access-page{padding-top:36px}
 .access-card{width:min(100%,470px);margin:0 auto;padding:26px}
 .access-card .brand{padding:0;margin-bottom:20px}
 .access-card h1{margin-bottom:16px}
 .access-form{display:grid;gap:12px;margin-bottom:12px}
 .access-links{margin-top:14px}
-.family-page{max-width:1050px}
+.family-session{justify-content:flex-end}
 .family-page ul{padding-left:22px}
 .family-page li+li{margin-top:8px}
 .context-select{min-width:128px}
@@ -328,3 +328,43 @@ body{background:var(--bg)}
 .copy-month-table input[inputmode="decimal"]{width:108px}
 .copy-month-footer{justify-content:space-between;flex-wrap:wrap}
 .copy-month-footer small{display:block;color:var(--muted);margin-top:3px}
+
+.transactions-panel .filters select {
+  appearance:none;
+  min-height:38px;
+  padding:8px 30px 8px 11px;
+  border-color:#cedfd3;
+  border-radius:10px;
+  background:
+    linear-gradient(45deg,transparent 50%,#326751 50%) right 15px center / 5px 5px no-repeat,
+    linear-gradient(135deg,#326751 50%,transparent 50%) right 10px center / 5px 5px no-repeat,
+    #f7faf6;
+}
+.transactions-panel .filters select:hover {border-color:#7c9d89}
+.transactions-panel :is(select,input[type="checkbox"]):focus-visible {outline:2px solid #326751;outline-offset:2px}
+.transactions-panel input[type="checkbox"] {
+  width:17px;
+  height:17px;
+  min-width:0;
+  margin:0;
+  padding:0;
+  flex:none;
+  vertical-align:middle;
+  accent-color:#28644c;
+  cursor:pointer;
+}
+.transactions-panel .filters .check {
+  min-width:0;
+  min-height:38px;
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  padding:6px 10px;
+  border-radius:10px;
+  cursor:pointer;
+}
+.transactions-panel .filters .check:hover,
+.transactions-panel .filters .check:has(input:checked) {background:#edf5eb}
+@media(forced-colors:active){
+  .transactions-panel .filters select {appearance:auto;background:Canvas;padding-inline-end:11px}
+}

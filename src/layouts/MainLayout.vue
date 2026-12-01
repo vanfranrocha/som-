@@ -29,6 +29,7 @@ const refresh=()=>{if(document.visibilityState==='visible')void store.refresh()}
 onMounted(()=>window.addEventListener('focus',refresh))
 onBeforeUnmount(()=>window.removeEventListener('focus',refresh))
 const heading=computed(()=>route.meta.title||'Minha Gestão')
+const isFamily=computed(()=>route.name==='family')
 const showMonth=computed(()=>!['investments','backup'].includes(route.name))
 function moveMonth(step) {
   const next=shiftMonth(store.month,step)
@@ -53,7 +54,7 @@ function pickMonth(event) {
           <span class="top-profile-avatar" aria-hidden="true">{{ initials }}</span>
           <ChevronDown :size="14" aria-hidden="true"/>
         </RouterLink>
-        <div class="actions">
+        <div v-if="!isFamily" class="actions">
           <div v-if="showMonth" class="period">
             <button type="button" aria-label="Mês anterior" @click="moveMonth(-1)"><ChevronLeft :size="18" aria-hidden="true"/></button>
             <input type="month" aria-label="Competência" :value="store.month" @change="pickMonth">
@@ -68,9 +69,9 @@ function pickMonth(event) {
           <button type="button" class="primary" :disabled="!store.loaded||store.updating" @click="store.openEditor('entry')"><Plus :size="16" aria-hidden="true"/> Novo lançamento</button>
         </div>
       </header>
-      <div v-if="store.loadError" class="notice warn" role="alert">{{ store.loadError }} <button type="button" @click="store.refresh()">Tentar novamente</button></div>
-      <p v-if="store.loading" role="status">Carregando registros financeiros…</p>
-      <RouterView v-if="store.loaded"/>
+      <div v-if="!isFamily&&store.loadError" class="notice warn" role="alert">{{ store.loadError }} <button type="button" @click="store.refresh()">Tentar novamente</button></div>
+      <p v-if="!isFamily&&store.loading" role="status">Carregando registros financeiros…</p>
+      <RouterView v-if="isFamily||store.loaded"/>
     </main>
     <FinanceEditor v-if="store.editor"/>
     <CopyMonthDialog v-if="copyMonthOpen" @close="copyMonthOpen=false" @copied="showCopiedMonth"/>
